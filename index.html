@@ -5,28 +5,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>My Daily To-Do List</title>
+    <title>My Daily Planner</title>
 
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <!-- Main website container -->
     <div class="container">
 
-        <!-- Website heading -->
+        <!-- Header -->
         <header>
             <h1>My Daily Planner</h1>
             <p>Plan your day and complete your goals!</p>
         </header>
 
-        <!-- Date section -->
+        <!-- Today's Date -->
         <div class="date-section">
             <h2 id="todayDate"></h2>
         </div>
 
-        <!-- Task input section -->
+        <!-- Add Task Section -->
         <section class="input-section">
 
             <h2>Add a New Task</h2>
@@ -50,11 +49,13 @@
                 <option value="High">High Priority</option>
             </select>
 
-            <button id="addButton">Add Task</button>
-     
+            <button type="button" id="addTaskButton">
+                Add Task
+            </button>
+
         </section>
 
-        <!-- Task summary section -->
+        <!-- Task Summary -->
         <section class="summary-section">
 
             <div class="summary-card">
@@ -74,7 +75,7 @@
 
         </section>
 
-        <!-- Progress section -->
+        <!-- Progress Bar -->
         <section class="progress-section">
 
             <h2>Daily Progress</h2>
@@ -87,22 +88,22 @@
 
         </section>
 
-        <!-- Filter section -->
+        <!-- Task Filters -->
         <section class="filter-section">
 
             <h2>My Tasks</h2>
 
             <div class="filter-buttons">
 
-                <button class="filter-button" id="allButton">
+                <button type="button" class="filter-button selected" id="allButton">
                     All
                 </button>
 
-                <button class="filter-button" id="activeButton">
+                <button type="button" class="filter-button" id="activeButton">
                     Active
                 </button>
 
-                <button class="filter-button" id="completedButton">
+                <button type="button" class="filter-button" id="completedButton">
                     Completed
                 </button>
 
@@ -110,7 +111,7 @@
 
         </section>
 
-        <!-- Task list -->
+        <!-- Task List -->
         <section class="task-section">
 
             <ul id="taskList"></ul>
@@ -121,10 +122,10 @@
 
         </section>
 
-        <!-- Clear completed tasks -->
+        <!-- Clear Completed Tasks -->
         <div class="clear-section">
 
-            <button id="clearCompletedButton">
+            <button type="button" id="clearCompletedButton">
                 Clear Completed Tasks
             </button>
 
