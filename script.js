@@ -1,11 +1,16 @@
-// Get HTML elements
 
+// Store all tasks in an array
+let tasks = [];
+let currentFilter = "all";
+
+// Get elements from the HTML page
 const taskInput = document.getElementById("taskInput");
 const categoryInput = document.getElementById("categoryInput");
 const priorityInput = document.getElementById("priorityInput");
-
 const addTaskButton = document.getElementById("addTaskButton");
+
 const taskList = document.getElementById("taskList");
+const emptyMessage = document.getElementById("emptyMessage");
 
 const totalTasks = document.getElementById("totalTasks");
 const completedTasks = document.getElementById("completedTasks");
@@ -14,533 +19,292 @@ const remainingTasks = document.getElementById("remainingTasks");
 const progressBar = document.getElementById("progressBar");
 const progressText = document.getElementById("progressText");
 
-const emptyMessage = document.getElementById("emptyMessage");
-
 const allButton = document.getElementById("allButton");
 const activeButton = document.getElementById("activeButton");
 const completedButton = document.getElementById("completedButton");
 
-const clearCompletedButton =
-    document.getElementById("clearCompletedButton");
-
+const clearCompletedButton = document.getElementById("clearCompletedButton");
 const todayDate = document.getElementById("todayDate");
 
 
-// Array to store tasks
-
-let tasks = [];
-
-
-// Current filter
-
-let currentFilter = "all";
-
-
 // Display today's date
-
 const today = new Date();
 
-todayDate.textContent = today.toDateString();
+todayDate.textContent = today.toLocaleDateString("en-CA", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric"
+});
 
 
-// Load saved tasks from browser
+// Load saved tasks from Local Storage
+function loadTasks() {
+    const savedTasks = localStorage.getItem("myTasks");
 
-const savedTasks = localStorage.getItem("myTasks");
+    if (savedTasks !== null) {
+        try {
+            const loadedTasks = JSON.parse(savedTasks);
 
-if (savedTasks !== null) {
-
-    try {
-        tasks = JSON.parse(savedTasks);
-
-        if (!Array.isArray(tasks)) {
+            if (Array.isArray(loadedTasks)) {
+                tasks = loadedTasks;
+            }
+        } catch (error) {
             tasks = [];
         }
-
-    } catch (error) {
-        tasks = [];
     }
-
 }
 
 
-// Save tasks in browser
-
+// Save tasks to Local Storage
 function saveTasks() {
-
-    const taskData = JSON.stringify(tasks);
-
-    localStorage.setItem("myTasks", taskData);
-
+    localStorage.setItem("myTasks", JSON.stringify(tasks));
 }
 
 
 // Add a new task
-
 function addTask() {
-
     const taskName = taskInput.value.trim();
 
-    const taskCategory = categoryInput.value;
-
-    const taskPriority = priorityInput.value;
-
-
-    // Check if task name is empty
-
     if (taskName === "") {
-
-        alert("Please enter a task!");
-
+        alert("Please enter a task.");
+        taskInput.focus();
         return;
-
     }
 
-
-    // Create a new task object
-
     const newTask = {
-
         id: Date.now(),
-
         name: taskName,
-
-        category: taskCategory,
-
-        priority: taskPriority,
-
+        category: categoryInput.value,
+        priority: priorityInput.value,
         completed: false
-
     };
-
-
-    // Add task to array
 
     tasks.push(newTask);
 
-
-    // Save and display tasks
-
     saveTasks();
-
     displayTasks();
 
-
-    // Clear input field
-
     taskInput.value = "";
+    categoryInput.value = "Personal";
+    priorityInput.value = "Medium";
 
     taskInput.focus();
-
 }
 
 
-// Display tasks on the website
-
+// Display tasks on the page
 function displayTasks() {
-
-    // Clear previous task list
-
     taskList.innerHTML = "";
 
+    let visibleTasks = [];
 
-    // Count completed and remaining tasks
-
-    let completedCount = 0;
-
-    let remainingCount = 0;
-
-
-    // Loop through all tasks
-
+    // Choose tasks based on the selected filter
     for (let i = 0; i < tasks.length; i++) {
-
-        if (tasks[i].completed === true) {
-
-            completedCount++;
-
+        if (currentFilter === "all") {
+            visibleTasks.push(tasks[i]);
+        } else if (currentFilter === "active" && !tasks[i].completed) {
+            visibleTasks.push(tasks[i]);
+        } else if (currentFilter === "completed" && tasks[i].completed) {
+            visibleTasks.push(tasks[i]);
         }
-
-        else {
-
-            remainingCount++;
-
-        }
-
     }
 
+    // Create an HTML element for each visible task
+    for (let i = 0; i < visibleTasks.length; i++) {
+        const task = visibleTasks[i];
 
-    // Update task summary
+        const taskItem = document.createElement("li");
+        taskItem.className = "task-item";
 
-    totalTasks.textContent = tasks.length;
+        const taskDetails = document.createElement("div");
+        taskDetails.className = "task-details";
 
+        const taskCheckbox = document.createElement("input");
+        taskCheckbox.type = "checkbox";
+        taskCheckbox.className = "task-checkbox";
+        taskCheckbox.checked = task.completed;
+
+        taskCheckbox.addEventListener("change", function () {
+            toggleTask(task.id);
+        });
+
+        const taskInformation = document.createElement("div");
+        taskInformation.className = "task-information";
+
+        const taskNameElement = document.createElement("span");
+        taskNameElement.className = "task-name";
+        taskNameElement.textContent = task.name;
+
+        if (task.completed) {
+            taskNameElement.classList.add("completed");
+        }
+
+        const taskCategory = document.createElement("span");
+        taskCategory.className = "task-category";
+        taskCategory.textContent = task.category;
+
+        const taskPriority = document.createElement("span");
+        taskPriority.className = "task-priority";
+        taskPriority.textContent = task.priority;
+
+        taskPriority.classList.add(task.priority.toLowerCase());
+
+        taskInformation.appendChild(taskNameElement);
+        taskInformation.appendChild(taskCategory);
+        taskInformation.appendChild(taskPriority);
+
+        taskDetails.appendChild(taskCheckbox);
+        taskDetails.appendChild(taskInformation);
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "Delete";
+        deleteButton.type = "button";
+
+        deleteButton.addEventListener("click", function () {
+            deleteTask(task.id);
+        });
+
+        taskItem.appendChild(taskDetails);
+        taskItem.appendChild(deleteButton);
+
+        taskList.appendChild(taskItem);
+    }
+
+    // Show a message when there are no visible tasks
+    if (visibleTasks.length === 0) {
+        emptyMessage.style.display = "block";
+    } else {
+        emptyMessage.style.display = "none";
+    }
+
+    updateSummary();
+}
+
+
+// Mark a task as completed or active
+function toggleTask(taskId) {
+    for (let i = 0; i < tasks.length; i++) {
+        if (tasks[i].id === taskId) {
+            tasks[i].completed = !tasks[i].completed;
+            break;
+        }
+    }
+
+    saveTasks();
+    displayTasks();
+}
+
+
+// Delete a task
+function deleteTask(taskId) {
+    const updatedTasks = [];
+
+    for (let i = 0; i < tasks.length; i++) {
+        if (tasks[i].id !== taskId) {
+            updatedTasks.push(tasks[i]);
+        }
+    }
+
+    tasks = updatedTasks;
+
+    saveTasks();
+    displayTasks();
+}
+
+
+// Update task numbers and progress
+function updateSummary() {
+    let completedCount = 0;
+
+    for (let i = 0; i < tasks.length; i++) {
+        if (tasks[i].completed) {
+            completedCount++;
+        }
+    }
+
+    const totalCount = tasks.length;
+    const remainingCount = totalCount - completedCount;
+
+    totalTasks.textContent = totalCount;
     completedTasks.textContent = completedCount;
-
     remainingTasks.textContent = remainingCount;
-
-
-    // Calculate progress percentage
 
     let progress = 0;
 
-    if (tasks.length > 0) {
-
-        progress = Math.round(
-            (completedCount / tasks.length) * 100
-        );
-
+    if (totalCount > 0) {
+        progress = Math.round((completedCount / totalCount) * 100);
     }
-
 
     progressBar.style.width = progress + "%";
-
     progressText.textContent = progress + "% completed";
-
-
-    // Count visible tasks
-
-    let visibleCount = 0;
-
-
-    // Loop through tasks
-
-    for (let i = 0; i < tasks.length; i++) {
-
-        let showTask = false;
-
-
-        // Check selected filter
-
-        if (currentFilter === "all") {
-
-            showTask = true;
-
-        }
-
-        else if (currentFilter === "active") {
-
-            if (tasks[i].completed === false) {
-
-                showTask = true;
-
-            }
-
-        }
-
-        else if (currentFilter === "completed") {
-
-            if (tasks[i].completed === true) {
-
-                showTask = true;
-
-            }
-
-        }
-
-
-        // Display task if it matches filter
-
-        if (showTask === true) {
-
-            visibleCount++;
-
-
-            // Create list item
-
-            const listItem = document.createElement("li");
-
-            listItem.className = "task-item";
-
-
-            // Add completed class
-
-            if (tasks[i].completed === true) {
-
-                listItem.classList.add("completed");
-
-            }
-
-
-            // Create task details section
-
-            const details = document.createElement("div");
-
-            details.className = "task-details";
-
-
-            // Create checkbox
-
-            const checkbox = document.createElement("input");
-
-            checkbox.type = "checkbox";
-
-            checkbox.className = "task-checkbox";
-
-            checkbox.checked = tasks[i].completed;
-
-
-            // Create task information section
-
-            const information = document.createElement("div");
-
-            information.className = "task-information";
-
-
-            // Create task name
-
-            const name = document.createElement("p");
-
-            name.className = "task-name";
-
-            name.textContent = tasks[i].name;
-
-
-            // Create task category
-
-            const category = document.createElement("p");
-
-            category.className = "task-category";
-
-            category.textContent =
-                "Category: " + tasks[i].category;
-
-
-            // Create task priority
-
-            const priority = document.createElement("p");
-
-            priority.className = "task-priority";
-
-            priority.textContent =
-                "Priority: " + tasks[i].priority;
-
-            priority.classList.add(
-                tasks[i].priority.toLowerCase()
-            );
-
-
-            // Add information to task section
-
-            information.appendChild(name);
-
-            information.appendChild(category);
-
-            information.appendChild(priority);
-
-
-            // Add checkbox and information
-
-            details.appendChild(checkbox);
-
-            details.appendChild(information);
-
-
-            // Create delete button
-
-            const deleteButton = document.createElement("button");
-
-            deleteButton.textContent = "Delete";
-
-            deleteButton.className = "delete-button";
-
-
-            // Store unique task ID
-
-            const taskId = tasks[i].id;
-
-
-            // Checkbox event
-
-            checkbox.addEventListener("change", function() {
-
-                for (let j = 0; j < tasks.length; j++) {
-
-                    if (tasks[j].id === taskId) {
-
-                        tasks[j].completed = checkbox.checked;
-
-                        break;
-
-                    }
-
-                }
-
-                saveTasks();
-
-                displayTasks();
-
-            });
-
-
-            // Delete button event
-
-            deleteButton.addEventListener("click", function() {
-
-                for (let j = 0; j < tasks.length; j++) {
-
-                    if (tasks[j].id === taskId) {
-
-                        tasks.splice(j, 1);
-
-                        break;
-
-                    }
-
-                }
-
-                saveTasks();
-
-                displayTasks();
-
-            });
-
-
-            // Add elements to list item
-
-            listItem.appendChild(details);
-
-            listItem.appendChild(deleteButton);
-
-
-            // Add task to website
-
-            taskList.appendChild(listItem);
-
-        }
-
-    }
-
-
-    // Display empty message
-
-    if (visibleCount === 0) {
-
-        emptyMessage.style.display = "block";
-
-    }
-
-    else {
-
-        emptyMessage.style.display = "none";
-
-    }
-
 }
 
 
-// Show all tasks
-
-allButton.addEventListener("click", function() {
-
-    currentFilter = "all";
-
-    allButton.classList.add("selected");
-
-    activeButton.classList.remove("selected");
-
-    completedButton.classList.remove("selected");
-
-    displayTasks();
-
-});
-
-
-// Show active tasks
-
-activeButton.addEventListener("click", function() {
-
-    currentFilter = "active";
+// Change the task filter
+function changeFilter(filter) {
+    currentFilter = filter;
 
     allButton.classList.remove("selected");
-
-    activeButton.classList.add("selected");
-
+    activeButton.classList.remove("selected");
     completedButton.classList.remove("selected");
 
-    displayTasks();
-
-});
-
-
-// Show completed tasks
-
-completedButton.addEventListener("click", function() {
-
-    currentFilter = "completed";
-
-    allButton.classList.remove("selected");
-
-    activeButton.classList.remove("selected");
-
-    completedButton.classList.add("selected");
-
-    displayTasks();
-
-});
-
-
-// Add task button event
-
-addTaskButton.addEventListener("click", function() {
-
-    addTask();
-
-});
-
-
-// Allow Enter key to add task
-
-taskInput.addEventListener("keydown", function(event) {
-
-    if (event.key === "Enter") {
-
-        addTask();
-
+    if (filter === "all") {
+        allButton.classList.add("selected");
+    } else if (filter === "active") {
+        activeButton.classList.add("selected");
+    } else if (filter === "completed") {
+        completedButton.classList.add("selected");
     }
 
-});
+    displayTasks();
+}
 
 
-// Clear completed tasks
+// Remove all completed tasks
+function clearCompletedTasks() {
+    const activeTasks = [];
 
-clearCompletedButton.addEventListener("click", function() {
-
-    const confirmDelete = confirm(
-        "Are you sure you want to delete all completed tasks?"
-    );
-
-
-    if (confirmDelete === true) {
-
-        let newTasks = [];
-
-
-        // Keep only active tasks
-
-        for (let i = 0; i < tasks.length; i++) {
-
-            if (tasks[i].completed === false) {
-
-                newTasks.push(tasks[i]);
-
-            }
-
+    for (let i = 0; i < tasks.length; i++) {
+        if (!tasks[i].completed) {
+            activeTasks.push(tasks[i]);
         }
-
-
-        tasks = newTasks;
-
-
-        // Save and update website
-
-        saveTasks();
-
-        displayTasks();
-
     }
 
+    tasks = activeTasks;
+
+    saveTasks();
+    displayTasks();
+}
+
+
+// Button event listeners
+addTaskButton.addEventListener("click", addTask);
+
+allButton.addEventListener("click", function () {
+    changeFilter("all");
+});
+
+activeButton.addEventListener("click", function () {
+    changeFilter("active");
+});
+
+completedButton.addEventListener("click", function () {
+    changeFilter("completed");
+});
+
+clearCompletedButton.addEventListener("click", clearCompletedTasks);
+
+
+// Allow users to add a task by pressing Enter
+taskInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+        addTask();
+    }
 });
 
 
-// Display tasks when website opens
-
+// Load saved tasks and display them when the page opens
+loadTasks();
 displayTasks();
