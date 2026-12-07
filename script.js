@@ -1,4 +1,3 @@
-
 // Store all tasks in an array
 let tasks = [];
 let currentFilter = "all";
