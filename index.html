@@ -1,107 +1,121 @@
-
+ 
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My To-Do List</title>
+    <title>Taskly | Personal Task Manager</title>
     <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
 </head>
+
 <body>
 
-    <main class="container">
+    <div class="container">
 
         <header>
-            <p class="date-section" id="todayDate"></p>
-            <h1>My To-Do List</h1>
-            <p>Make today count. One task at a time.</p>
+            <h1>Taskly.</h1>
+            <p>Your day, beautifully organized.</p>
         </header>
 
-        <section class="input-section">
-            <input
-                type="text"
-                id="taskInput"
-                placeholder="What needs to be done?"
-                maxlength="100"
-            >
+        <div class="date-section">
+            <p id="todayDate"></p>
+        </div>
 
-            <select id="categoryInput">
-                <option value="Personal">Personal</option>
-                <option value="Study">Study</option>
-                <option value="Work">Work</option>
-                <option value="Other">Other</option>
-            </select>
+        <main>
 
-            <select id="priorityInput">
-                <option value="Low">Low Priority</option>
-                <option value="Medium" selected>Medium Priority</option>
-                <option value="High">High Priority</option>
-            </select>
+            <section class="input-section">
+                <h2>Create a Task</h2>
 
-            <button type="button" id="addTaskButton">
-                Add Task
-            </button>
-        </section>
+                <form id="taskForm">
+                    <input
+                        type="text"
+                        id="taskInput"
+                        placeholder="What needs to be done?"
+                        required
+                    >
 
-        <section class="summary-section">
+                    <select id="categoryInput">
+                        <option value="Personal">Personal</option>
+                        <option value="College">College</option>
+                        <option value="Work">Work</option>
+                        <option value="Other">Other</option>
+                    </select>
 
-            <div class="summary-card">
-                <h3>Total Tasks</h3>
-                <p id="totalTasks">0</p>
-            </div>
+                    <select id="priorityInput">
+                        <option value="Low">Low Priority</option>
+                        <option value="Medium" selected>Medium Priority</option>
+                        <option value="High">High Priority</option>
+                    </select>
 
-            <div class="summary-card">
-                <h3>Completed</h3>
-                <p id="completedTasks">0</p>
-            </div>
+                    <button type="submit" id="addTaskButton">
+                        + Add Task
+                    </button>
+                </form>
+            </section>
 
-            <div class="summary-card">
-                <h3>Remaining</h3>
-                <p id="remainingTasks">0</p>
-            </div>
+            <section class="summary-section">
+                <div class="summary-card">
+                    <h3 id="totalTasks">0</h3>
+                    <p>Total Tasks</p>
+                </div>
 
-        </section>
+                <div class="summary-card">
+                    <h3 id="completedTasks">0</h3>
+                    <p>Completed</p>
+                </div>
 
-        <section class="progress-section">
-            <div class="progress-background">
-                <div id="progressBar"></div>
-            </div>
-            <p id="progressText">0% completed</p>
-        </section>
+                <div class="summary-card">
+                    <h3 id="remainingTasks">0</h3>
+                    <p>Remaining</p>
+                </div>
+            </section>
 
-        <section class="filter-section">
-            <div class="filter-buttons">
-                <button type="button" class="filter-button selected" id="allButton">
-                    All
-                </button>
+            <section class="progress-section">
+                <h3>Daily Progress</h3>
 
-                <button type="button" class="filter-button" id="activeButton">
-                    Active
-                </button>
+                <div class="progress-background">
+                    <div id="progressBar"></div>
+                </div>
 
-                <button type="button" class="filter-button" id="completedButton">
-                    Completed
-                </button>
-            </div>
-        </section>
+                <p id="progressText">0% completed</p>
+            </section>
 
-        <section>
+            <section class="filter-section">
+                <h2>My Tasks</h2>
+
+                <div class="filter-buttons">
+                    <button type="button" class="filter-button selected" id="allButton">
+                        All
+                    </button>
+
+                    <button type="button" class="filter-button" id="activeButton">
+                        Active
+                    </button>
+
+                    <button type="button" class="filter-button" id="completedButton">
+                        Completed
+                    </button>
+                </div>
+            </section>
+
             <ul id="taskList"></ul>
-            <p id="emptyMessage">No tasks yet. Add your first task above.</p>
-        </section>
 
-        <section class="clear-section">
-            <button type="button" id="clearCompletedButton">
-                Clear Completed Tasks
-            </button>
-        </section>
+            <p id="emptyMessage">No tasks yet. Add your first task above.</p>
+
+            <div class="clear-section">
+                <button type="button" id="clearCompletedButton">
+                    Clear Completed Tasks
+                </button>
+            </div>
+
+        </main>
 
         <footer>
-            <p>Stay focused. Stay consistent.</p>
+            <p>Designed with purpose. Built with focus.</p>
         </footer>
 
-    </main>
+    </div>
 
-    <script src="script.js"></script>
 </body>
 </html>
