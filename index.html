@@ -1,61 +1,48 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>My Daily Planner</title>
-
+    <title>My To-Do List</title>
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-    <div class="container">
+    <main class="container">
 
-        <!-- Header -->
         <header>
-            <h1>My Daily Planner</h1>
-            <p>Plan your day and complete your goals!</p>
+            <p class="date-section" id="todayDate"></p>
+            <h1>My To-Do List</h1>
+            <p>Make today count. One task at a time.</p>
         </header>
 
-        <!-- Today's Date -->
-        <div class="date-section">
-            <h2 id="todayDate"></h2>
-        </div>
-
-        <!-- Add Task Section -->
         <section class="input-section">
-
-            <h2>Add a New Task</h2>
-
             <input
                 type="text"
                 id="taskInput"
-                placeholder="Enter your task"
+                placeholder="What needs to be done?"
+                maxlength="100"
             >
 
             <select id="categoryInput">
                 <option value="Personal">Personal</option>
-                <option value="College">College</option>
+                <option value="Study">Study</option>
                 <option value="Work">Work</option>
                 <option value="Other">Other</option>
             </select>
 
             <select id="priorityInput">
                 <option value="Low">Low Priority</option>
-                <option value="Medium">Medium Priority</option>
+                <option value="Medium" selected>Medium Priority</option>
                 <option value="High">High Priority</option>
             </select>
 
             <button type="button" id="addTaskButton">
                 Add Task
             </button>
-
         </section>
 
-        <!-- Task Summary -->
         <section class="summary-section">
 
             <div class="summary-card">
@@ -75,26 +62,15 @@
 
         </section>
 
-        <!-- Progress Bar -->
         <section class="progress-section">
-
-            <h2>Daily Progress</h2>
-
             <div class="progress-background">
                 <div id="progressBar"></div>
             </div>
-
             <p id="progressText">0% completed</p>
-
         </section>
 
-        <!-- Task Filters -->
         <section class="filter-section">
-
-            <h2>My Tasks</h2>
-
             <div class="filter-buttons">
-
                 <button type="button" class="filter-button selected" id="allButton">
                     All
                 </button>
@@ -106,39 +82,26 @@
                 <button type="button" class="filter-button" id="completedButton">
                     Completed
                 </button>
-
             </div>
-
         </section>
 
-        <!-- Task List -->
-        <section class="task-section">
-
+        <section>
             <ul id="taskList"></ul>
-
-            <p id="emptyMessage">
-                No tasks available. Add your first task!
-            </p>
-
+            <p id="emptyMessage">No tasks yet. Add your first task above.</p>
         </section>
 
-        <!-- Clear Completed Tasks -->
-        <div class="clear-section">
-
+        <section class="clear-section">
             <button type="button" id="clearCompletedButton">
                 Clear Completed Tasks
             </button>
+        </section>
 
-        </div>
-
-        <!-- Footer -->
         <footer>
-            <p>My Daily Planner | Stay Organized and Focused</p>
+            <p>Stay focused. Stay consistent.</p>
         </footer>
 
-    </div>
+    </main>
 
     <script src="script.js"></script>
-
 </body>
 </html>
